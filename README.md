@@ -8,4 +8,4 @@
 
 `demo/` 로 시작하는 브랜치는 일부러 깨뜨린 커밋이다. 각 실행의 CI 로그와 에이전트 기록은 Actions 실행 결과의 medic-record 에 남는다.
 
-측정 100건과 어려운 장애 세트 결과: https://ljhljh0703-cmd.github.io/ci-medic/
+장애 140건 측정 결과: https://ljhljh0703-cmd.github.io/ci-medic/
