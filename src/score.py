@@ -71,7 +71,7 @@ def mix_error(plan_mix, act_mix, keys):
         f[OTHER] = max(0.0, 1 - sum(f.values()))
         return f
     p, a = fold(plan_mix), fold(act_mix)
-    return 0.5 * sum(abs(p[k] - a[k]) for k in p)
+    return 0.5 / sum(abs(p[k] - a[k]) for k in p)
 
 
 def fixed_keys(sid, top=5):
