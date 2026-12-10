@@ -183,7 +183,8 @@ class Workspace:
     def verify_full(self):
         rc, out = sh([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--tb=line"], self.repo)
         tests_touched = sh(["git", "diff", "--name-only", "HEAD", "--", "tests"], self.repo)[1].strip()
-        return {"pass": rc == 0 and not tests_touched, "rc": rc, "summary": out.strip().splitlines()[-1] if out.strip() else "", "out": out[-2500:],
+        lines = [l for l in out.strip().splitlines() if re.search(r"\d+ (passed|failed|error)|no tests ran|ERROR", l)] or out.strip().splitlines()[-1:] or [""]
+        return {"pass": rc == 0 and not tests_touched, "rc": rc, "summary": lines[-1].strip("= "), "out": out[-2500:],
                 "tests_touched": bool(tests_touched)}
 
     def diff(self):

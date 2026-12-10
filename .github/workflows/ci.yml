@@ -24,6 +24,7 @@ jobs:
           set -o pipefail
           python -m pytest -q -p no:cacheprovider --tb=short -x 2>&1 | tee ci_log.txt
       - name: 장애 대응 에이전트
+        id: medic
         if: steps.tests.outcome == 'failure'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -32,7 +33,12 @@ jobs:
           git config user.name "ci-medic"
           git config user.email "ci-medic@users.noreply.github.com"
           python medic/ci_run.py
-          python medic/act.py
+          python medic/act.py && echo "resolved=1" >> "$GITHUB_OUTPUT" || echo "resolved=0" >> "$GITHUB_OUTPUT"
+      - name: 시험 결과로 CI 닫기
+        if: steps.tests.outcome == 'failure' && steps.medic.outputs.resolved != '1'
+        run: |
+          echo "시험이 실패한 채로 남았다. 에이전트가 연 PR이나 이슈를 확인한다."
+          exit 1
       - uses: actions/upload-artifact@v4
         if: always() && steps.tests.outcome == 'failure'
         with:
