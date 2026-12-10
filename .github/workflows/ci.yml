@@ -1,0 +1,42 @@
+name: CI
+on:
+  push:
+    branches-ignore: ["medic/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - id: tests
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python -m pytest -q -p no:cacheprovider --tb=short -x 2>&1 | tee ci_log.txt
+      - name: 장애 대응 에이전트
+        if: steps.tests.outcome == 'failure'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "ci-medic"
+          git config user.email "ci-medic@users.noreply.github.com"
+          python medic/ci_run.py
+          python medic/act.py
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.tests.outcome == 'failure'
+        with:
+          name: medic-record
+          path: |
+            ci_log.txt
+            medic_out.json

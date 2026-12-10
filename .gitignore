@@ -1,0 +1,4 @@
+__pycache__/
+.pytest_cache/
+ci_log.txt
+medic_out.json

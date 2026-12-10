@@ -1,0 +1,5 @@
+pytest
+duckdb
+neo4j
+anthropic
+pydantic
